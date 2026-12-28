@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Slide & Ladder</title>
+<style>
+:root{--ink:#20233a;--purple:#6957d9;--mint:#b8f2d5;--yellow:#ffe58a;--pink:#ffb7c5;--bg:#f4f3ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(135deg,#f2f0ff,#e9fff5);color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;font-weight:800;background:var(--purple);color:white;box-shadow:0 4px 0 #4939a8}button:disabled{opacity:.45;cursor:not-allowed}
+header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:1.2rem;color:var(--purple)}.pill{background:white;border-radius:99px;padding:8px 13px;font-size:.85rem}
+main{max-width:1200px;margin:auto;padding:12px 18px 40px}.screen{display:none}.screen.active{display:block}.hero{max-width:650px;margin:5vh auto;background:white;padding:clamp(22px,5vw,48px);border-radius:28px;text-align:center;box-shadow:0 16px 50px #5545a51c}.hero h1{font-size:clamp(2rem,6vw,3.8rem);margin:8px 0;color:var(--purple)}.hero p{color:#62647b;line-height:1.6}.hero .emoji{font-size:4rem}.setup{display:grid;gap:14px;text-align:left;margin:25px auto;max-width:370px}.setup label{font-weight:800}.setup select,.setup input{width:100%;padding:12px;border:2px solid #e4e1ff;border-radius:12px;background:#fff}
+.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.players{display:flex;gap:8px;flex-wrap:wrap}.playerTag{background:white;border-radius:12px;padding:8px 12px;font-weight:800;border:2px solid transparent}.playerTag.current{border-color:var(--purple);background:#f0edff}.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}.boardWrap{background:white;border-radius:22px;padding:10px;box-shadow:0 10px 30px #29205b12}.board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;aspect-ratio:1}.cell{position:relative;border-radius:7px;background:#f1f0ff;min-width:0;display:flex;align-items:flex-start;justify-content:flex-start;padding:4px;font-size:clamp(8px,1.1vw,13px);font-weight:900;border:1px solid #e6e2ff}.cell:nth-child(4n){background:#eafff4}.cell.specialL{background:#fff2bd}.cell.specialS{background:#ffe4ec}.cell.start{background:#c9f7df}.cell.finish{background:#dcd6ff}.num{opacity:.7}.tileIcon{position:absolute;right:3px;bottom:2px;font-size:clamp(11px,1.8vw,20px)}.tokens{position:absolute;left:2px;right:2px;bottom:2px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center}.token{width:clamp(12px,1.8vw,20px);height:clamp(12px,1.8vw,20px);border-radius:50%;display:grid;place-items:center;color:white;font-size:clamp(7px,1vw,10px);border:1px solid white;box-shadow:0 1px 3px #3338}
+.side{display:grid;gap:12px}.panel{background:white;border-radius:20px;padding:16px;box-shadow:0 8px 24px #29205b10}.panel h3{margin:0 0 10px}.dice{font-size:4rem;text-align:center;margin:4px}.roll{width:100%}.status{font-size:.92rem;line-height:1.5;color:#5c5e76;min-height:44px}.legend{font-size:.82rem;line-height:1.8}.legend b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}.questionBox{background:white;border-radius:22px;padding:22px;max-width:720px;margin:18px auto;box-shadow:0 12px 35px #29205b18}.questionBox h2{margin-top:0;color:var(--purple)}.option{display:block;width:100%;text-align:left;background:#f4f2ff;color:var(--ink);box-shadow:none;border:2px solid #e6e1ff;margin:9px 0;padding:13px;border-radius:13px}.option:hover{border-color:var(--purple)}.option:disabled{opacity:1}.option.correct{background:#d9f9e8;border-color:#28a66b}.option.wrong{background:#ffe0e7;border-color:#e45c78}.feedback{font-weight:800;margin:14px 0}.small{font-size:.82rem;color:#777}.hidden{display:none!important}.win{font-size:3rem}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .panel:first-child{grid-column:span 2}.boardWrap{padding:5px}.cell{padding:2px}.gamehead{align-items:flex-start}}
+@media(max-width:420px){.side{grid-template-columns:1fr}.side .panel:first-child{grid-column:auto}.token{width:11px;height:11px}}
+</style>
+</head>
+<body>
+<header><strong>🎲 MATH SLIDE & LADDER</strong><span class="pill">100 kotak • 100 tantangan</span></header>
+<main>
+<section id="startScreen" class="screen active">
+ <div class="hero"><div class="emoji">🛝🪜🎲</div><h1>Math Slide & Ladder</h1><p>Naiki tangga, meluncur di perosotan, dan taklukkan 100 kotak! Jawab soal matematika untuk mendapatkan giliran bonus.</p>
+ <div class="setup"><label>Nama pemain 1<input id="p1" maxlength="12" value="Pemain 1"></label><label>Jumlah pemain<select id="count"><option value="2">2 pemain</option><option value="3">3 pemain</option><option value="4">4 pemain</option><option value="5">5 pemain</option><option value="6">6 pemain</option></select></label><div id="extraNames"></div></div>
+ <button id="startBtn">MULAI PETUALANGAN 🚀</button><p class="small">Bisa dimainkan 2–6 pemain dalam satu perangkat.</p></div>
+</section>
+<section id="gameScreen" class="screen">
+ <div class="gamehead"><div><h2 style="margin:0">Papan Petualangan</h2><div class="small">Mulai dari kotak 1 • Capai kotak 100 untuk menang</div></div><div class="players" id="playerTags"></div></div>
+ <div class="layout"><div class="boardWrap"><div class="board" id="board"></div></div>
+ <aside class="side"><div class="panel"><h3 id="turnTitle">Giliran Pemain 1</h3><div class="dice" id="dice">🎲</div><button class="roll" id="rollBtn">KLIK UNTUK KOCOK DADU</button><p class="status" id="status">Tekan dadu untuk mulai bermain.</p></div>
+ <div class="panel"><h3>Petunjuk</h3><div class="legend"><div>🪜 Tangga = naik</div><div>🛝 Perosotan = turun</div><div>⭐ Jawaban benar = bonus lempar dadu</div><div>➡️ Jawaban salah = giliran berikutnya</div></div></div>
+ <div class="panel"><h3>Posisi pemain</h3><div id="positions" class="small"></div><button id="restartBtn" style="margin-top:12px;background:#777;box-shadow:0 4px 0 #555;width:100%">Ulangi permainan</button></div></aside></div>
+ <div id="questionArea" class="questionBox hidden"><h2 id="qTitle">Tantangan Matematika</h2><p id="qText"></p><div id="options"></div><div id="feedback" class="feedback"></div><button id="continueBtn" class="hidden">Lanjutkan</button></div>
+</section>
+<section id="endScreen" class="screen"><div class="hero"><div class="win">🏆🎉</div><h1 id="winnerTitle">Pemenang!</h1><p id="winnerText"></p><button id="againBtn">MAIN LAGI</button></div></section>
+</main>
+<script>
+const rawQuestions = [
+["Urutan bilangan 0,7; 68%; 5/8; dan 3/4 dari yang terbesar adalah …",["3/4; 0,7; 68%; 5/8","5/8; 68%; 0,7; 3/4","3/4; 68%; 0,7; 5/8","0,7; 3/4; 5/8; 68%"],0],
+["Operasi hitung pada garis bilangan: mulai dari 3 lalu bergerak 7 langkah ke kiri adalah …",["3 + 7","(−3) + 7","3 + (−7)","(−7) + (−4)"],2],
+["Himpunan bilangan bulat yang lebih dari −6 dan kurang dari 2 adalah …",["{−6,−5,−4,−3,−2,−1,0,1}","{−5,−4,−3,−2,−1,0,1,2}","{−5,−4,−3,−2,−1,0,1}","{−5,−4,−3,−2,−1,1}"],2],
+["Koefisien p²q pada bentuk 5pq² − 3p²q + 7p − q + 9 adalah …",["−3","3","5","7"],0],
+["Bentuk sederhana dari (2x + 5)(3y − 2) adalah …",["6xy + 4x − 15y − 10","6xy − 4x + 15y − 10","5xy − 4x + 15y − 10","6xy − 4x − 15y − 10"],1],
+["Persegi panjang memiliki panjang 9 cm dan lebar (y − 2) cm. Kelilingnya adalah …",["y + 7","2y + 14","9y − 18","2y + 14"],1],
+["Jika p = −2, q = 4, dan r = 7, nilai 3p − 2q + r adalah …",["−21","9","−7","−7"],2],
+["Penyelesaian pertidaksamaan 2x − 9 < 5x + 3 adalah …",["x < −4","x > −4","x ≤ −4","x ≥ −4"],0],
+["Mesin fotokopi menghasilkan 180 lembar dalam 12 menit. Dalam 20 menit dihasilkan …",["300","280","320","360"],0],
+["Target pekerjaan selesai 36 hari oleh 20 pekerja. Setelah 12 hari, pekerjaan berhenti 8 hari. Tambahan pekerja agar selesai tepat waktu adalah …",["6","8","10","30"],2],
+["Biaya percetakan P = Rp100.000 + Rp40.000 per kaos dan Q = Rp250.000 + Rp35.000 per kaos. Pernyataan benar adalah …",["Biaya sama untuk 25 kaos","Untuk 20 kaos, Q lebih murah","Untuk 50 kaos, selisih Rp100.000","Persamaan sama: 100.000 + 40.000n = 250.000 + 35.000n"],2],
+["Atlet tercepat dan pelompat terjauh: Arif 13,45 dtk & 4,2 m; Bayu 13,5 & 4,305; Candra 13,405 & 4,35; Doni 13,54 & 4,08. Atlet yang dipilih adalah …",["Arif","Bayu","Candra","Doni"],2],
+["Dina memakan 3/8 cokelat dan Fajar memakan 2/4 cokelat. Hubungan porsi Dina terhadap Fajar adalah …",["Sama","Dina 3/4 dari Fajar","Dina lebih besar","Fajar 3/4 dari Dina"],1],
+["Jika Gita memakan 2 dari 6 bagian cokelat, siapa yang memakan paling sedikit dibanding Dina 3/8 dan Fajar 2/4?",["Gita","Dina","Fajar","Dina dan Gita"],0],
+["Gudang berada 12 m di bawah tanah, parkir 8 m di atas gudang, lobi 4 m di atas parkir, ruang pompa 6 m di bawah gudang, arsip 9 m di atas pompa. Lift dari +15 m turun 19 m lalu 5 m. Ruangan yang dilewati sebagai tempat berhenti adalah …",["Lobi dan Parkir","Gudang dan Ruang Pompa","Ruang Arsip dan Gudang","Parkir dan Ruang Arsip"],1],
+["Ojek: biaya awal Rp8.000 dan Rp2.500/km. Total Rp45.500. Jaraknya … km.",["9","12","15","18"],2],
+["Dua kaleng cat untuk 24 m². Untuk 108 m² diperlukan … kaleng.",["9","12","15","18"],0],
+["Mural selesai oleh 8 relawan dalam 9 hari. Agar selesai 6 hari, diperlukan … relawan.",["9","12","15","18"],1],
+["Jarak peta 6 cm mewakili 15 km. Skalanya adalah …",["1 : 50.000","1 : 250.000","1 : 400.000","1 : 1.250.000"],1],
+["Jarak pada brosur 8 cm mewakili 100 km. Skalanya adalah …",["1 : 50.000","1 : 250.000","1 : 400.000","1 : 1.250.000"],3],
+["Jarak sebenarnya 3,5 km digambar 7 cm. Skalanya adalah …",["1 : 50.000","1 : 250.000","1 : 400.000","1 : 1.250.000"],0],
+["Neraca seimbang: 4 kantong gula + 3 kg = 2 kantong gula + 9 kg. Berat satu kantong adalah …",["3 kg","4 kg","6 kg","9 kg"],0],
+["Lift maksimal 600 kg. Petugas dan troli 120 kg, tiap kardus 32 kg. Kardus paling banyak yang dapat dibawa adalah …",["12","14","15","16"],2],
+["Nadia memiliki Rp400.000 dan menabung Rp250.000 per minggu untuk kamera Rp2.400.000. Lama menabung adalah …",["6 minggu","7 minggu","8 minggu","9 minggu"],2],
+["Jika tabungan Nadia ditambah Rp750.000 dari pamannya, berapa minggu diperlukan untuk mencapai Rp2.400.000 dengan tabungan Rp250.000 per minggu?",["4 minggu","5 minggu","6 minggu","7 minggu"],1]
+];
+const extra = [
+["Hitung 25% dari 240.",["40","50","60","80"],2],
+["Hasil dari −8 + 15 − 6 adalah …",["−1","1","7","13"],0],
+["Nilai 3² + 4² adalah …",["12","25","49","81"],1],
+["Jika 5x = 45, nilai x adalah …",["8","9","10","11"],1],
+["Bentuk sederhana 7a + 3a − 5a adalah …",["5a","10a","15a","a"],0],
+["Luas persegi dengan sisi 12 cm adalah …",["24 cm²","48 cm²","120 cm²","144 cm²"],3],
+["KPK dari 6 dan 8 adalah …",["12","18","24","48"],2],
+["FPB dari 24 dan 36 adalah …",["6","8","12","18"],2],
+["3/5 dari 100 adalah …",["20","40","60","80"],2],
+["0,45 jika diubah menjadi persen adalah …",["4,5%","45%","54%","450%"],1],
+["Perbandingan 12 : 18 dalam bentuk paling sederhana adalah …",["2 : 3","3 : 2","4 : 5","6 : 9"],0],
+["Sebuah barang Rp80.000 mendapat diskon 15%. Harga setelah diskon …",["Rp60.000","Rp66.000","Rp68.000","Rp72.000"],2],
+["Suhu −3°C naik 11°C. Suhu sekarang …",["−14°C","−8°C","8°C","14°C"],2],
+["Jika 2(x + 3) = 18, nilai x adalah …",["3","6","9","12"],1],
+["Keliling persegi dengan sisi 9 cm adalah …",["18 cm","27 cm","36 cm","81 cm"],2],
+["Luas segitiga alas 10 cm dan tinggi 8 cm adalah …",["18 cm²","40 cm²","80 cm²","160 cm²"],1],
+["Rata-rata 6, 8, 10, 12 adalah …",["8","9","10","11"],1],
+["Median dari 3, 7, 8, 10, 12 adalah …",["7","8","9","10"],1],
+["Peluang muncul angka pada sebuah koin seimbang adalah …",["0","1/4","1/2","1"],2],
+["Volume kubus sisi 4 cm adalah …",["16 cm³","32 cm³","48 cm³","64 cm³"],3],
+["1,2 km sama dengan … meter.",["12","120","1.200","12.000"],2],
+["2 jam 15 menit sama dengan … menit.",["115","125","135","145"],2],
+["Jika 4 buku berharga Rp28.000, harga 7 buku adalah …",["Rp42.000","Rp49.000","Rp56.000","Rp63.000"],1],
+["Bentuk pecahan paling sederhana dari 0,75 adalah …",["1/2","2/3","3/4","4/5"],2],
+["Hasil 2/3 + 1/6 adalah …",["1/2","2/3","5/6","1"],2],
+["Hasil 5/6 − 1/3 adalah …",["1/6","1/2","2/3","5/3"],1],
+["Jika 3x + 4 = 19, nilai x adalah …",["3","4","5","6"],2],
+["Sebuah mobil menempuh 150 km dalam 3 jam. Kecepatannya …",["30 km/jam","40 km/jam","50 km/jam","60 km/jam"],2],
+["Skala 1 : 100.000, jarak peta 5 cm. Jarak sebenarnya …",["500 m","1 km","5 km","50 km"],2],
+["Banyak sisi pada prisma segitiga adalah …",["4","5","6","7"],1],
+["Sudut 125° termasuk sudut …",["Lancip","Siku-siku","Tumpul","Lurus"],2],
+["Pelengkap sudut 35° adalah …",["45°","55°","65°","145°"],1],
+["Hasil 1,5 × 0,4 adalah …",["0,06","0,6","6","60"],1],
+["Hasil 7,2 ÷ 0,8 adalah …",["0,9","8","9","90"],2],
+["Jika 20% dari suatu bilangan adalah 18, bilangannya …",["36","60","90","120"],2],
+["Suku berikutnya dari 2, 5, 8, 11, … adalah …",["12","13","14","15"],2],
+["Jumlah sudut dalam segitiga adalah …",["90°","180°","270°","360°"],1],
+["Luas persegi panjang panjang 15 cm dan lebar 6 cm adalah …",["21 cm²","42 cm²","90 cm²","180 cm²"],2],
+["Keliling lingkaran berjari-jari 7 cm (π=22/7) adalah …",["22 cm","44 cm","88 cm","154 cm"],1],
+["Volume balok 5 cm × 4 cm × 3 cm adalah …",["12 cm³","20 cm³","60 cm³","120 cm³"],2],
+["Nilai 2³ × 3 adalah …",["12","18","24","36"],2],
+["Bilangan prima berikut adalah …",["21","27","29","33"],2],
+["Jika 45 : x = 5, nilai x adalah …",["5","8","9","10"],2],
+["Bentuk 0,125 sebagai pecahan adalah …",["1/2","1/4","1/8","1/10"],2],
+["Perbandingan siswa laki-laki dan perempuan 2 : 3. Jika total 25, jumlah perempuan …",["10","12","15","18"],2],
+["Sebuah pekerjaan selesai 12 hari oleh 5 orang. Dengan 10 orang, waktunya …",["3 hari","5 hari","6 hari","10 hari"],2],
+["Harga 3 kg apel Rp54.000. Harga 5 kg adalah …",["Rp75.000","Rp80.000","Rp90.000","Rp95.000"],2],
+["Jika x − 7 = −2, x adalah …",["−9","−5","5","9"],2],
+["Hasil −4 × (−6) adalah …",["−24","−10","10","24"],3],
+["Hasil 48 ÷ (−6) adalah …",["−8","−6","6","8"],0],
+["Bilangan terbesar adalah …",["−0,2","−1/4","−0,15","−0,3"],2],
+["Jika 3/4 dari kelas adalah 24 siswa, jumlah seluruh siswa …",["18","28","32","36"],2],
+["Luas jajargenjang alas 13 cm dan tinggi 5 cm adalah …",["18 cm²","36 cm²","65 cm²","130 cm²"],2],
+["Besar sudut lurus adalah …",["90°","120°","180°","360°"],2],
+["Banyak rusuk kubus adalah …",["6","8","10","12"],3],
+["Modus data 2, 3, 3, 4, 5, 3, 6 adalah …",["2","3","4","6"],1],
+["Jangkauan data 4, 7, 9, 12, 15 adalah …",["8","9","11","19"],2],
+["Peluang mengambil bola merah 3 dari 10 bola adalah …",["3/10","1/3","3/7","7/10"],0],
+["Hasil 15% + 0,2 dalam bentuk desimal adalah …",["0,17","0,25","0,35","1,7"],2],
+["Jika 6x − 5 = 31, x adalah …",["4","5","6","7"],2],
+["Sebuah taman persegi panjang 18 m × 12 m. Kelilingnya …",["30 m","60 m","108 m","216 m"],1],
+["Luas lingkaran berjari-jari 7 cm (π=22/7) adalah …",["44 cm²","88 cm²","154 cm²","308 cm²"],2],
+["3,5 + 2,75 adalah …",["5,25","6,15","6,25","6,75"],2],
+["Hasil 10 − 3 × 2 adalah …",["4","7","14","20"],0],
+["Jika 5 pensil Rp10.000, harga 8 pensil …",["Rp12.000","Rp14.000","Rp16.000","Rp18.000"],2],
+["Sebuah peta berskala 1 : 200.000. Jarak sebenarnya 10 km, jarak peta …",["2 cm","5 cm","10 cm","20 cm"],1],
+["Bilangan yang habis dibagi 3 adalah …",["124","215","321","401"],2],
+["Hasil 2,4 + 0,06 adalah …",["2,10","2,46","2,64","3,0"],1],
+["Jika 40% dari 150 adalah …",["40","50","60","75"],2],
+["Pola 1, 4, 9, 16, … suku berikutnya …",["20","24","25","36"],2],
+["Banyak diagonal pada persegi adalah …",["1","2","3","4"],1],
+["Jika 7a = 56, nilai a adalah …",["6","7","8","9"],2],
+["Hasil 3/8 × 16 adalah …",["4","6","8","12"],1],
+["Hasil 2,5 ÷ 0,5 adalah …",["0,5","2","5","10"],2],
+["Sebuah tangki terisi 3/5 bagian. Jika kapasitas 200 liter, isinya …",["80 L","100 L","120 L","150 L"],2],
+["Rata-rata 5 nilai adalah 80. Jumlah seluruh nilai …",["300","350","400","450"],2],
+["Jika 2x + 7 = 21, nilai x adalah …",["5","6","7","8"],2],
+["Sebuah segi lima memiliki … sisi.",["4","5","6","8"],1],
+["Hasil 9² − 5² adalah …",["36","46","56","66"],2],
+["Sebuah barang Rp120.000 naik 10%. Harga baru …",["Rp122.000","Rp130.000","Rp132.000","Rp140.000"],2]
+];
+const questions=rawQuestions.concat(extra).slice(0,100);
+const ladders={3:22,8:30,17:35,28:46,39:59,51:67,63:81,72:91,84:96};
+const chutes={26:5,34:12,47:19,56:33,69:48,78:58,88:64,95:73,99:80};
+const colors=["#e85d75","#3688dc","#20a477","#f09b32","#9063d8","#d65ab7"];
+let players=[],current=0,rolling=false,pending=null,answered=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+$("count").addEventListener("change",renderNameInputs);
+function renderNameInputs(){let n=+$("count").value;let wrap=$("extraNames");wrap.innerHTML="";for(let i=2;i<=n;i++){let l=document.createElement("label");l.textContent="Nama pemain "+i;let inp=document.createElement("input");inp.id="p"+i;inp.maxLength=12;inp.value="Pemain "+i;l.append(inp);wrap.append(l)}}
+renderNameInputs();
+function buildBoard(){let b=$("board");b.innerHTML="";for(let row=9;row>=0;row--){let nums=[];for(let c=0;c<10;c++)nums.push(row%2===0?row*10+c+1:row*10+10-c);for(let n of nums){let d=document.createElement("div");d.className="cell"+(n===1?" start":"")+(n===100?" finish":"")+(ladders[n]?" specialL":"")+(chutes[n]?" specialS":"");d.id="cell"+n;d.innerHTML='<span class="num">'+n+'</span>'+(ladders[n]?'<span class="tileIcon">🪜</span>':chutes[n]?'<span class="tileIcon">🛝</span>':"")+'<div class="tokens" id="tokens'+n+'"></div>';b.append(d)}}}
+function render(){document.querySelectorAll(".tokens").forEach(x=>x.innerHTML="");players.forEach((p,i)=>{let t=$("tokens"+p.pos);let s=document.createElement("span");s.className="token";s.style.background=colors[i];s.textContent=i+1;t.append(s)});$("playerTags").innerHTML=players.map((p,i)=>'<span class="playerTag '+(i===current?"current":"")+'">'+p.name+'</span>').join("");$("turnTitle").textContent="Giliran "+players[current].name;$("positions").innerHTML=players.map((p,i)=>'<div style="margin:6px 0"><b style="color:'+colors[i]+'">● '+p.name+'</b> — kotak '+p.pos+'</div>').join("");}
+function start(){let n=+$("count").value;players=[];for(let i=1;i<=n;i++)players.push({name:($("p"+i)?.value||"Pemain "+i).trim()||"Pemain "+i,pos:1});current=0;buildBoard();render();$("dice").textContent="🎲";$("status").textContent="Giliran "+players[0].name+". Klik dadu untuk mulai!";$("questionArea").classList.add("hidden");$("rollBtn").disabled=false;show("gameScreen")}
+$("startBtn").onclick=start;
+function nextTurn(){current=(current+1)%players.length;render();$("rollBtn").disabled=false;$("status").textContent="Sekarang giliran "+players[current].name+". Klik dadu!";}
+function roll(){if(rolling||pending)return;rolling=true;$("rollBtn").disabled=true;let val=1+Math.floor(Math.random()*6);let frames=0;let anim=setInterval(()=>{$("dice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)];if(++frames>7){clearInterval(anim);$("dice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][val-1];let p=players[current];let target=p.pos+val;if(target>100){$("status").textContent="Perlu angka tepat untuk mencapai 100. Posisi tetap.";rolling=false;nextTurn();return}p.pos=target;render();$("status").textContent=p.name+" mendapat "+val+" dan berhenti di kotak "+target+".";rolling=false;askQuestion(target)}} ,90)}
+$("rollBtn").onclick=roll;
+function askQuestion(tile){let q=questions[Math.floor(Math.random()*questions.length)];pending={tile,q};answered=false;$("questionArea").classList.remove("hidden");$("qTitle").textContent="Soal untuk "+players[current].name+" • Kotak "+tile;$("qText").textContent=q[0];$("feedback").textContent="";$("continueBtn").classList.add("hidden");let opts=$("options");opts.innerHTML="";q[1].forEach((o,i)=>{let btn=document.createElement("button");btn.className="option";btn.textContent=String.fromCharCode(65+i)+". "+o;btn.onclick=()=>answer(i,btn);opts.append(btn)});$("questionArea").scrollIntoView({behavior:"smooth",block:"center"})}
+function answer(index,btn){if(answered)return;answered=true;let q=pending.q;let ok=index===q[2];[...$("options").children].forEach((b,i)=>{b.disabled=true;if(i===q[2])b.classList.add("correct")});if(!ok)btn.classList.add("wrong");let p=players[current];let special="";if(ladders[p.pos]){let old=p.pos;p.pos=ladders[old];special=" Naik tangga dari "+old+" ke "+p.pos+"! 🪜"}else if(chutes[p.pos]){let old=p.pos;p.pos=chutes[old];special=" Meluncur dari "+old+" ke "+p.pos+". 🛝"}render();if(ok){$("feedback").textContent="BENAR! Hebat! 🎉"+special+" Kamu mendapat satu kali lemparan dadu lagi."; $("continueBtn").textContent=p.pos===100?"Lihat pemenang":"Lempar dadu lagi"}else{$("feedback").textContent="Belum tepat. Jawaban benar: "+String.fromCharCode(65+q[2])+". "+q[1][q[2]]+"."+special;$("continueBtn").textContent=p.pos===100?"Lihat pemenang":"Akhiri giliran"}$("continueBtn").classList.remove("hidden");if(p.pos>=100){$("feedback").textContent+=" "+p.name+" mencapai kotak 100!";$("continueBtn").textContent="Selesaikan permainan"}}
+$("continueBtn").onclick=()=>{let p=players[current];$("questionArea").classList.add("hidden");pending=null;if(p.pos>=100){$("winnerTitle").textContent=p.name+" MENANG!";$("winnerText").textContent="Selamat! Kamu berhasil mencapai kotak 100 dan menaklukkan Math Slide & Ladder.";show("endScreen");return}if(answered && $("feedback").textContent.startsWith("BENAR")){$("rollBtn").disabled=false;$("status").textContent="Jawaban benar! "+p.name+" boleh melempar dadu lagi.";}else nextTurn()};
+$("restartBtn").onclick=()=>{if(confirm("Mulai ulang permainan dari awal?"))show("startScreen")};
+$("againBtn").onclick=()=>show("startScreen");
+</script>
+</body></html>
